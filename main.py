@@ -11,22 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 models.Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Wedding SaaS API")
-# Список адресов, которым мы доверяем (потом добавишь сюда домен, например, "https://my-wedding-saas.ru")
-origins = [
-    "http://localhost:3000",      # Стандартный порт для React
-    "http://localhost:5173",      # Стандартный порт для Vue (Vite)
-    "http://127.0.0.1:3000",
-    "http://127.0.0.1:5173",
-    "*"                           # Звездочка временно разрешает запросы отовсюду (удобно для тестов)
-]
 
-# Добавляем настройку CORS в наше приложение
+# Единая и правильная настройка CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,        # Какие домены пускаем
-    allow_credentials=True,       # Разрешаем передавать куки и токены авторизации
-    allow_methods=["*"],          # Разрешаем любые методы (GET, POST, PATCH, DELETE)
-    allow_headers=["*"],          # Разрешаем любые заголовки
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 def get_db():
@@ -67,21 +59,15 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     access_token = auth.create_access_token(data={"sub": user.email})
     return {"access_token": access_token, "token_type": "bearer"}
 
-@app.post("/weddings/", response_model=schemas.WeddingResponse)
-def create_wedding(
-    wedding: schemas.WeddingCreate, 
+# Эндпоинт для ПОЛУЧЕНИЯ списка свадеб текущего пользователя
+@app.get("/weddings/", response_model=list[schemas.WeddingResponse])
+def get_weddings(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(auth.get_current_user) # ВАЖНО: Вызов охранника!
+    current_user: models.User = Depends(auth.get_current_user)
 ):
-    wedding_data = wedding.model_dump()
-    # Игнорируем то, что прислал пользователь, и жестко ставим ID того, кто залогинен
-    wedding_data["user_id"] = current_user.id 
-    
-    db_wedding = models.Wedding(**wedding_data)
-    db.add(db_wedding)
-    db.commit()
-    db.refresh(db_wedding)
-    return db_wedding
+    # Ищем в базе только те свадьбы, которые принадлежат залогиненному пользователю
+    user_weddings = db.query(models.Wedding).filter(models.Wedding.user_id == current_user.id).all()
+    return user_weddings
 
 # Эндпоинт 3: Создать гостя и сгенерировать токен
 @app.post("/guests/", response_model=schemas.GuestResponse)
