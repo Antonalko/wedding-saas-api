@@ -1,14 +1,18 @@
-import jwt
+import os
 from datetime import datetime, timedelta, timezone
+from dotenv import load_dotenv
+import jwt
 from passlib.context import CryptContext
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from database import SessionLocal
 import models
 
-# Секретный ключ (в будущем спрячем его, но для MVP пойдет)
-SECRET_KEY = "super_secret_wedding_key"
+load_dotenv()
+
+# Секретный ключ подтягивается из .env (если его нет — используется запасной для разработки)
+SECRET_KEY = os.getenv("SECRET_KEY", "super_secret_wedding_key")
 ALGORITHM = "HS256"
 
 # Настраиваем шифровальщик паролей

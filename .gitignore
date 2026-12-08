@@ -1,4 +1,5 @@
-venv/
-__pycache__/
-*.db
 .env
+wedding_base.db
+uploads/
+node_modules/
+__pycache__/

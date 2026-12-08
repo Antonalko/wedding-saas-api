@@ -16,14 +16,20 @@ class UserResponse(BaseModel):
 
 # --- СХЕМЫ СВАДЬБЫ ---
 class WeddingCreate(BaseModel):
-    user_id: int
     couple_names: str
-    event_date: Optional[datetime] = None
-    location_address: Optional[str] = None
-    welcome_text: Optional[str] = None
+    event_date: str
+    location_address: str
+    welcome_text: str
+    sbp_phone: Optional[str] = None
+    sbp_bank: Optional[str] = None
+    cover_image_url: Optional[str] = None
+    schedule_json: Optional[str] = None
+    dress_code_text: Optional[str] = None
+    dress_code_colors: Optional[str] = None
 
 class WeddingResponse(WeddingCreate):
     id: int
+    user_id: int
 
     class Config:
         from_attributes = True
@@ -31,12 +37,52 @@ class WeddingResponse(WeddingCreate):
 # --- СХЕМЫ ГОСТЯ ---
 class GuestCreate(BaseModel):
     wedding_id: int
-    name: str
+    first_name: str
+    last_name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    tg_nickname: Optional[str] = None
+    max_nickname: Optional[str] = None
+    private_note: Optional[str] = None
 
-class GuestResponse(GuestCreate):
+
+class GuestUpdate(BaseModel):
+    first_name: str
+    last_name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    tg_nickname: Optional[str] = None
+    max_nickname: Optional[str] = None
+    table_id: Optional[int] = None
+    private_note: Optional[str] = None
+
+
+class GuestResponse(BaseModel):
     id: int
-    token: str
+    wedding_id: int
+    first_name: str
+    last_name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    tg_nickname: Optional[str] = None
+    max_nickname: Optional[str] = None
     rsvp_status: str
+    needs_transfer: bool
+    dietary_notes: Optional[str] = None
+    private_note: Optional[str] = None
+    token: str
+    table_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+class SeatingTableCreate(BaseModel):
+    wedding_id: int
+    name: str
+    capacity: int = 8
+
+class SeatingTableResponse(SeatingTableCreate):
+    id: int
 
     class Config:
         from_attributes = True
@@ -51,14 +97,20 @@ class RSVPUpdate(BaseModel):
 class GiftCreate(BaseModel):
     wedding_id: int
     title: str
-    target_amount: Optional[float] = None
+    target_amount: float
+    current_amount: float = 0.0
     image_url: Optional[str] = None
-    affiliate_url: Optional[str] = None
+
+class GiftCreate(BaseModel):
+    wedding_id: int
+    title: str
+    target_amount: float
+    current_amount: float = 0.0
+    image_url: Optional[str] = None
 
 class GiftResponse(GiftCreate):
     id: int
-    current_amount: float # Сколько уже собрали
-    
+
     class Config:
         from_attributes = True
 
