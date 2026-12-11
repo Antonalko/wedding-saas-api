@@ -26,6 +26,10 @@ class WeddingCreate(BaseModel):
     schedule_json: Optional[str] = None
     dress_code_text: Optional[str] = None
     dress_code_colors: Optional[str] = None
+    gallery_json: Optional[str] = None
+    photographer_url: Optional[str] = None
+    design_json: Optional[str] = None
+    region: Optional[str] = "Москва и МО"
 
 class WeddingResponse(WeddingCreate):
     id: int
@@ -44,6 +48,10 @@ class GuestCreate(BaseModel):
     tg_nickname: Optional[str] = None
     max_nickname: Optional[str] = None
     private_note: Optional[str] = None
+    plus_one: bool = False
+    plus_one_name: Optional[str] = None
+    children_count: int = 0
+    drinks_json: Optional[str] = None
 
 
 class GuestUpdate(BaseModel):
@@ -55,6 +63,9 @@ class GuestUpdate(BaseModel):
     max_nickname: Optional[str] = None
     table_id: Optional[int] = None
     private_note: Optional[str] = None
+    plus_one: bool = False
+    plus_one_name: Optional[str] = None
+    children_count: int = 0
 
 
 class GuestResponse(BaseModel):
@@ -72,6 +83,9 @@ class GuestResponse(BaseModel):
     private_note: Optional[str] = None
     token: str
     table_id: Optional[int] = None
+    plus_one: bool = False
+    plus_one_name: Optional[str] = None
+    children_count: int = 0
 
     class Config:
         from_attributes = True
@@ -97,16 +111,10 @@ class RSVPUpdate(BaseModel):
 class GiftCreate(BaseModel):
     wedding_id: int
     title: str
-    target_amount: float
+    target_amount: float = 0.0
     current_amount: float = 0.0
     image_url: Optional[str] = None
-
-class GiftCreate(BaseModel):
-    wedding_id: int
-    title: str
-    target_amount: float
-    current_amount: float = 0.0
-    image_url: Optional[str] = None
+    is_unlimited: bool = False
 
 class GiftResponse(GiftCreate):
     id: int
@@ -120,3 +128,28 @@ class TransactionCreate(BaseModel):
     gift_id: int
     gift_amount: float  # Сколько перевели паре
     tip_amount: float   # Сколько чаевых оставили сервису
+
+# --- СХЕМЫ ПАРТНЁРОВ ---
+class PartnerCreate(BaseModel):
+    name: str
+    category: str
+    city: Optional[str] = None
+    description: Optional[str] = None
+    website_url: str
+    contact_info: Optional[str] = None
+
+
+class PartnerResponse(PartnerCreate):
+    id: int
+    status: Optional[str] = "approved"
+
+    class Config:
+        from_attributes = True
+
+
+# --- СХЕМА ПРОФИЛЯ B2B-АГЕНТСТВА ---
+class AgencyProfileUpdate(BaseModel):
+    is_agency: bool = False
+    agency_name: Optional[str] = None
+    agency_logo_url: Optional[str] = None
+    agency_website: Optional[str] = None

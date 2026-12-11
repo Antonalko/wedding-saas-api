@@ -1,5 +1,10 @@
 .env
-wedding_base.db
+venv/
+*.db
+*.sqlite
+*.sqlite3
+*.pyc
 uploads/
 node_modules/
+dist/
 __pycache__/
